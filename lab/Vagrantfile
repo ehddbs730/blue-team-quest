@@ -1,0 +1,59 @@
+# -*- mode: ruby -*-
+# Blue Team Quest 실습 랩
+#   vagrant up       : target + attacker 생성
+#   vagrant destroy  : 전부 삭제 (다시 vagrant up 하면 똑같이 생성)
+#
+# 실행 위치: VMware 안의 Ubuntu (랩 호스트), provider = libvirt(KVM)
+
+BOX     = "cloud-image/ubuntu-24.04"   # libvirt(amd64) 빌드가 있는 Ubuntu 24.04 박스
+LAB_NET = "10.10.10"                   # 실습망 대역 (랩 호스트 안에서만 존재하는 가상 대역)
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+
+  # 랩 호스트 폴더 공유 끔 (기본값은 NFS가 필요하고, 랩과 호스트 파일을 섞지 않기 위함)
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider :libvirt do |lv|
+    lv.driver = "kvm"
+  end
+
+  # ---------------------------------------------------------------
+  # target: 공격 대상 서버 (이후 웹앱, 로그 수집 에이전트가 올라감)
+  # ---------------------------------------------------------------
+  config.vm.define "target" do |node|
+    node.vm.hostname = "target"
+    node.vm.network :private_network,
+      ip: "#{LAB_NET}.10",
+      libvirt__network_name: "bluequest-lab",
+      libvirt__forward_mode: "none",      # 바깥으로 나가는 길이 없는 격리망
+      libvirt__dhcp_enabled: false
+
+    node.vm.provider :libvirt do |lv|
+      lv.memory = 2048
+      lv.cpus   = 2
+    end
+  end
+
+  # ---------------------------------------------------------------
+  # attacker: 공격용 환경 (도구는 필요한 주차에 하나씩 추가)
+  # ---------------------------------------------------------------
+  config.vm.define "attacker" do |node|
+    node.vm.hostname = "attacker"
+    node.vm.network :private_network,
+      ip: "#{LAB_NET}.20",
+      libvirt__network_name: "bluequest-lab",
+      libvirt__forward_mode: "none",
+      libvirt__dhcp_enabled: false
+
+    node.vm.provider :libvirt do |lv|
+      lv.memory = 2048
+      lv.cpus   = 2
+    end
+
+    node.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y nmap curl
+    SHELL
+  end
+end
