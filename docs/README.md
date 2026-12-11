@@ -2,4 +2,4 @@
 
 랩 구성도, 설계 메모를 둔다.
 
-- `lab-diagram.png`: 1주차 랩 구성도 (내부 IP는 가리거나 예시 대역으로 표기)
+- [`lab-diagram.md`](lab-diagram.md): 1주차 랩 구성도 (내부 IP 없이 격리망으로만 표기)
