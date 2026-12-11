@@ -50,7 +50,7 @@ fatal: Authentication failed for 'https://github.com/ehddbs730/blue-team-quest.g
    ```
    git clone https://github.com/ehddbs730/blue-team-quest.git
    ```
-4. [브라우저 로그인 창이 떴는지, 어떻게 로그인했는지 직접 적기]
+4. clone이 성공했고, 자격 증명 관리자에 `git:https://github.com` 항목이 새로 생성됨.
 5. `git status`로 `main` 브랜치, `origin` 연결 정상 확인.
 
 ## 배운 점
