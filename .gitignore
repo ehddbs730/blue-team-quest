@@ -1,0 +1,55 @@
+# ===== 퀘스트 규칙: 비밀번호, API 키, 내부 IP, 원본 로그는 올리지 않는다 =====
+
+# 비밀 값 / 환경 변수
+.env
+.env.*
+!.env.example
+*.secret
+secrets/
+*credentials*
+
+# 키와 인증서
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.ppk
+
+# 원본 로그 (logs/ 의 문제 해결 로그 .md 는 올린다)
+*.log
+raw-logs/
+data/raw/
+
+# 패킷 캡처 (내부 IP가 그대로 들어 있음)
+*.pcap
+*.pcapng
+
+# Vagrant / VirtualBox
+.vagrant/
+*.box
+*.vdi
+*.vmdk
+*.ova
+
+# 머신러닝 산출물 (용량 큼)
+*.pkl
+*.joblib
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# 에디터 / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
