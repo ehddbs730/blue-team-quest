@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>글쓰기</h1>
-<form method="post">
+<form method="post" enctype="multipart/form-data">
   <input name="title" placeholder="제목">
   <textarea name="body" rows="8" placeholder="내용"></textarea>
+  <input type="file" name="attachment">
   <button>등록</button>
 </form>
 {% endblock %}

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>게시판</h1>
+<form method="get" style="display:flex; gap:8px;">
+  <input name="q" value="{{ q }}" placeholder="제목 검색">
+  <button style="white-space:nowrap;">검색</button>
+</form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
 <p><a href="{{ url_for('new_post') }}">글쓰기</a></p>
 <table>
   <tr><th>번호</th><th>제목</th><th>작성자</th><th>작성일</th></tr>

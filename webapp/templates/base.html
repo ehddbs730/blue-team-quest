@@ -27,6 +27,7 @@
     {% endif %}
     <span class="mode {{ 'vuln' if vuln_mode else 'safe' }}">{{ '취약 모드' if vuln_mode else '안전 모드' }}</span>
   </nav>
+  {% for msg in get_flashed_messages() %}<p class="error">{{ msg }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </body>
 </html>

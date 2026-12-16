@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Index of /files/{{ subpath }}</h1>
+<ul>
+  {% for name in entries %}
+  <li><a href="{{ url_for('files', subpath=(subpath ~ name ~ ('/' if is_dir(name) else ''))) }}">{{ name }}{{ '/' if is_dir(name) }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

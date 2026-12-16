@@ -2,6 +2,10 @@
 {% block content %}
 <h1>{{ post.title }}</h1>
 <p>{{ post.username }} · {{ post.created_at }}</p>
-<div style="white-space: pre-wrap;">{{ post.body }}</div>
+{# [V3] 취약 모드: |safe 로 이스케이프 없이 출력 → <script>가 실행됨 #}
+<div style="white-space: pre-wrap;">{% if vuln_mode %}{{ post.body|safe }}{% else %}{{ post.body }}{% endif %}</div>
+{% if post.attachment %}
+<p>첨부: <a href="{{ url_for('files', subpath=post.attachment) }}">{{ post.attachment }}</a></p>
+{% endif %}
 <p><a href="{{ url_for('board') }}">목록</a></p>
 {% endblock %}
