@@ -72,7 +72,7 @@ def init_db():
         admin_pw = os.environ.get("ADMIN_PASSWORD")
         if not admin_pw:
             admin_pw = secrets.token_urlsafe(12)
-            print(f"[init] ADMIN_PASSWORD 미설정 → 랜덤 생성: {admin_pw}")
+            print(f"[init] ADMIN_PASSWORD 미설정 → 랜덤 생성: {admin_pw}", flush=True)
         db.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)",
                    ("admin", generate_password_hash(admin_pw)))
         db.execute("INSERT INTO secrets (name, value) VALUES (?, ?)", ("sqli_flag", FLAGS["sqli"]))

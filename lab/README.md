@@ -27,6 +27,29 @@ vagrant ssh attacker    # 공격 VM 접속
 vagrant destroy -f      # 랩 삭제
 ```
 
+## 웹앱 (target VM)
+
+`vagrant up` 때 `webapp/`이 target VM에 설치되고 `bqweb` 서비스로 실행된다.
+격리망 IP의 80번 포트에만 열린다.
+
+| 항목 | 위치 |
+|---|---|
+| 코드 | `/opt/bqweb` |
+| 설정 (모드, 키) | `/etc/bqweb.env` (root만 읽기) |
+| DB, 업로드 | `/var/lib/bqweb` |
+| 앱 로그 (JSON) | `/var/log/bqweb/app.log` |
+
+```
+BQ_VULN_MODE=0 vagrant up target         # 처음부터 안전 모드로 (기본은 취약 모드)
+BQ_ADMIN_PASSWORD=<약한 값> vagrant up target   # 무차별 대입 실습용 관리자 비밀번호
+vagrant provision target                 # 코드만 다시 배포 (DB, 설정 유지)
+
+# target VM 안에서
+sudo bq-mode vuln | safe                 # 모드 전환 (서비스 재시작)
+sudo journalctl -u bqweb                 # 서비스 로그 (랜덤 관리자 비밀번호도 여기 출력)
+sudo tail -f /var/log/bqweb/app.log      # 앱 로그
+```
+
 ## 도구 선택 이유
 
 - **VMware Workstation**: PC에 이미 설치되어 있었고, 중첩 가상화(AMD-V)를 켤 수 있음

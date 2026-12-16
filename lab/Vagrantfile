@@ -1,6 +1,7 @@
 # -*- mode: ruby -*-
 # Blue Team Quest 실습 랩
-#   vagrant up       : target + attacker 생성
+#   vagrant up       : target(웹앱 포함) + attacker 생성
+#   vagrant provision target : 웹앱 코드만 다시 배포 (DB·설정은 유지)
 #   vagrant destroy  : 전부 삭제 (다시 vagrant up 하면 똑같이 생성)
 #
 # 실행 위치: VMware 안의 Ubuntu (랩 호스트), provider = libvirt(KVM)
@@ -33,6 +34,89 @@ Vagrant.configure("2") do |config|
       lv.memory = 2048
       lv.cpus   = 2
     end
+
+    # ----- 웹앱 배포 -----
+    # 1) 이전에 복사한 파일 정리 → 2) webapp 폴더 복사 → 3) 설치·서비스 등록
+    node.vm.provision "shell", privileged: false, inline: "rm -rf /tmp/webapp"
+    node.vm.provision "file", source: File.expand_path("../webapp", __dir__), destination: "/tmp/webapp"
+    node.vm.provision "shell",
+      env: {
+        "BQ_HOST"           => "#{LAB_NET}.10",                # 격리망 IP에만 바인딩 (관리용 NAT 쪽에는 안 열림)
+        "BQ_VULN_MODE"      => ENV.fetch("BQ_VULN_MODE", "1"), # 랩 기본값: 취약 모드
+        "BQ_ADMIN_PASSWORD" => ENV.fetch("BQ_ADMIN_PASSWORD", ""), # 비우면 앱이 랜덤 생성
+      },
+      inline: <<-'SHELL'
+        set -e
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update
+        apt-get install -y python3-flask
+
+        # 전용 계정 (로그인 불가)으로 실행
+        id bqweb >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin bqweb
+
+        # 코드: /opt/bqweb (root 소유, 앱 계정은 읽기만)
+        install -d /opt/bqweb
+        rm -rf /opt/bqweb/*
+        cp -r /tmp/webapp/app.py /tmp/webapp/schema.sql /tmp/webapp/templates /opt/bqweb/
+
+        # 데이터·업로드·로그: 앱 계정만 쓰기
+        install -d -o bqweb -g bqweb /var/lib/bqweb /var/lib/bqweb/uploads /var/log/bqweb
+
+        # 설정 파일 (처음 한 번만 생성, 이후 모드 전환은 bq-mode로)
+        if [ ! -f /etc/bqweb.env ]; then
+          cat > /etc/bqweb.env <<EOF
+VULN_MODE=${BQ_VULN_MODE}
+HOST=${BQ_HOST}
+PORT=80
+SECRET_KEY=$(openssl rand -hex 32)
+ADMIN_PASSWORD=${BQ_ADMIN_PASSWORD}
+DB_PATH=/var/lib/bqweb/app.db
+UPLOAD_DIR=/var/lib/bqweb/uploads
+LOG_PATH=/var/log/bqweb/app.log
+EOF
+          chmod 600 /etc/bqweb.env
+        fi
+
+        # systemd 서비스
+        cat > /etc/systemd/system/bqweb.service <<'EOF'
+[Unit]
+Description=Blue Team Quest web app (lab only)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=bqweb
+EnvironmentFile=/etc/bqweb.env
+WorkingDirectory=/opt/bqweb
+ExecStart=/usr/bin/python3 /opt/bqweb/app.py
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+        # 모드 전환 명령: sudo bq-mode vuln | safe
+        cat > /usr/local/bin/bq-mode <<'EOF'
+#!/bin/sh
+case "$1" in
+  vuln) v=1 ;;
+  safe) v=0 ;;
+  *) echo "usage: sudo bq-mode vuln|safe"; grep '^VULN_MODE' /etc/bqweb.env; exit 1 ;;
+esac
+sed -i "s/^VULN_MODE=.*/VULN_MODE=$v/" /etc/bqweb.env
+systemctl restart bqweb
+echo "VULN_MODE=$v (bqweb restarted)"
+EOF
+        chmod 755 /usr/local/bin/bq-mode
+
+        systemctl daemon-reload
+        systemctl enable bqweb
+        systemctl restart bqweb
+        sleep 2
+        systemctl --no-pager --lines=5 status bqweb || true
+      SHELL
   end
 
   # ---------------------------------------------------------------
