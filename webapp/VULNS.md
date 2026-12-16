@@ -54,14 +54,18 @@
 
 ---
 
-## 두 모드 비교 결과 (Flask 테스트 클라이언트, 로컬)
+## 두 모드 비교 결과 (랩: attacker VM → target VM, 2026-12-16)
+
+attacker(`10.10.10.20`)에서 target(`10.10.10.10`)을 상대로 `attack/verify.sh` 실행.
+각 모드 전에 target의 DB·업로드 초기화 후 측정.
 
 | # | 취약 모드 | 안전 모드 |
 |---|---|---|
-| V1 | 6번 실패 후 로그인 성공, 플래그 확인 | 5번 실패 후 `429` 잠금 |
-| V2 | `UNION SELECT`로 플래그 조회 | 검색어로만 처리, 결과 없음 |
-| V3 | `<script>` 그대로 출력, 쿠키 `HttpOnly` 없음 | 이스케이프 출력, 쿠키 `HttpOnly` |
-| V4 | 목록 `200`, 백업 파일 열람 | 목록·백업 파일 모두 `404` |
-| V5 | `.html` 업로드 성공, `text/html`로 열림 | 업로드 거부, 정상 `.txt`는 랜덤 이름으로 저장 |
+| V1 | `admin/sunshine → 302` 로그인 성공, `/admin` 플래그 획득 | `admin/sunshine → 429` 잠김, 플래그 없음 |
+| V2 | `UNION SELECT`로 `secrets` 플래그 조회 | 결과 없음 |
+| V4 | `/files/`에 `backup` 노출, 백업 파일 플래그 획득 | 목록·백업 파일 모두 없음 |
+| V5 | `/files/evil.html → 200` (업로드·실행 성공) | `/files/evil.html → 404` (거부) |
 
-랩(attacker VM → target VM)에서 실제 공격 결과는 배포 후 추가한다.
+- V3(저장형 XSS)은 피해자 브라우저가 필요해 랩 호스트 브라우저로 별도 확인 (예정).
+- `verify.sh` 첫 버전은 V5를 `Content-Type`으로 판정했는데, 404 오류 페이지도 `text/html`이라
+  구분되지 않았다. 상태 코드(200/404)로 바꿔 해결.
