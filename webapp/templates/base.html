@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>BQ Board</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+    nav { display: flex; gap: 12px; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 24px; }
+    .mode { margin-left: auto; font-weight: bold; }
+    .mode.vuln { color: #c00; }
+    .mode.safe { color: #080; }
+    .error { color: #c00; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
+    input, textarea { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('board') }}">게시판</a>
+    {% if session.get('username') %}
+      <span>{{ session['username'] }}</span>
+      <a href="{{ url_for('logout') }}">로그아웃</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">로그인</a>
+      <a href="{{ url_for('register') }}">회원가입</a>
+    {% endif %}
+    <span class="mode {{ 'vuln' if vuln_mode else 'safe' }}">{{ '취약 모드' if vuln_mode else '안전 모드' }}</span>
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

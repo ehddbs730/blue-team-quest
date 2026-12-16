@@ -53,3 +53,7 @@ node_modules/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 웹앱 실행 중 생기는 파일 (DB, 업로드 파일)
+*.db
+webapp/uploads/

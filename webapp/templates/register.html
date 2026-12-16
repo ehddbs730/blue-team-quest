@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>회원가입</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post">
+  <input name="username" placeholder="아이디">
+  <input name="password" type="password" placeholder="비밀번호">
+  <button>가입</button>
+</form>
+{% endblock %}

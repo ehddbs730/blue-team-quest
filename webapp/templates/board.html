@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>게시판</h1>
+<p><a href="{{ url_for('new_post') }}">글쓰기</a></p>
+<table>
+  <tr><th>번호</th><th>제목</th><th>작성자</th><th>작성일</th></tr>
+  {% for p in posts %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td><a href="{{ url_for('post', post_id=p.id) }}">{{ p.title }}</a></td>
+    <td>{{ p.username }}</td>
+    <td>{{ p.created_at }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">글이 없습니다.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

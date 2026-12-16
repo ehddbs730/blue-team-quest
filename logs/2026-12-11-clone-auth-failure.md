@@ -54,7 +54,8 @@ fatal: Authentication failed for 'https://github.com/ehddbs730/blue-team-quest.g
 5. `git status`로 `main` 브랜치, `origin` 연결 정상 확인.
 
 ## 배운 점
-- Public 저장소 clone 성공은 인증이 정상이라는 뜻이 아니다. 인증 확인은 Private 저장소로 해야 한다.
+- Public 저장소 접근 성공만으로 인증 상태가 정상이라고 판단할 수 없다.
+  Private 저장소 접근이 실패하면 기존에 저장된 자격 증명의 유효성부터 확인해야 한다.
 - `Invalid username or token`은 비밀번호 오타보다 저장된 자격 증명 만료를 먼저 의심한다.
-- 다음에는 AI에게 "이 PC에서 예전에 GitHub를 쓴 적이 있다"는 맥락을 먼저 알려 주고,
-  clone 전에 저장된 자격 증명을 확인하는 방법부터 묻는다.
+- Git은 자격 증명 관리자(Git Credential Manager)에 저장된 값이 있으면 새로 묻지 않고 그 값을 쓴다.
+  로그인 창이 뜨지 않고 바로 실패하면 저장된 값이 쓰였다는 신호다.
